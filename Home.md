@@ -1,6 +1,7 @@
-## Issue under Raspbian, there is no IPv4 address, when service starts at boot time.
+## Issue with Raspbian, IPv4 address availability to a service at boot time.
 
-This is a work around, that I have been using, for a service that start at boot and does not find an interface that is up with IPv4 address.
+The issue with Raspbian is that my Network service does not find a IPv4 address, when starting at boot time.
+This is a work around, that I have been using.
 I think this problem surfaced with the introduction of ```systemd``` in Raspbian. There are articles discussing how to work around this issue for debian, [here](https://www.freedesktop.org/wiki/Software/systemd/NetworkTarget/#cutthecraphowdoimakenetwork.targetworkforme) and [here](https://unix.stackexchange.com/questions/353179/why-isnt-my-systemd-service-waiting-for-the-network). However, I have not had any success in using them. From what I can remember reading a year ago, when Raspbian changed over to using `systemd`, it also changed the dhcp client over to use `dhcpcd`. My inference in what I read, lead me to believe: the Debian work around was not re-adapted to work with `dhcpcd` on Raspbian. So here is my alternative solution:
 
 This method attempts to force a delay on `network-online.target` being available, until we have an IP Address.
