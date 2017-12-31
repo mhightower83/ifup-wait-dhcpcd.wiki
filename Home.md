@@ -1,0 +1,65 @@
+## Issue under Raspbian, there is no IPv4 address, when service starts at boot time.
+
+This is a work around, that I have been using, for a service that start at boot and does not find an interface that is up with IPv4 address.
+I think this problem surfaced with the introduction of ```systemd``` in Raspbian. There are articles discussing how to work around this issue for debian, [here](https://www.freedesktop.org/wiki/Software/systemd/NetworkTarget/#cutthecraphowdoimakenetwork.targetworkforme) and [here](https://unix.stackexchange.com/questions/353179/why-isnt-my-systemd-service-waiting-for-the-network). However, I have not had any success in using them. From what I can remember reading a year ago, when Raspbian changed over to using `systemd`, it also changed the dhcp client over to use `dhcpcd`. My inference in what I read, lead me to believe: the Debian work around was not re-adapted to work with `dhcpcd` on Raspbian. So here is my alternative solution:
+
+This method attempts to force a delay on `network-online.target` being available, until we have an IP Address.
+For this we need to add two files, `ifup-wait-dhcp.service` and `dhcpcd.enter-hook`. 
+
+As root, create the service file with the content indicated below.
+
+Service File, `/etc/systemd/system/ifup-wait-dhcp.service`:
+```
+[Unit]
+Description=Wait for an IPv4 address from dhcpcd (to be posted for a specific interface) for network-online.target
+Documentation=man:interfaces(5) man:ifup(8)
+Documentation=Derived from post http://unix.stackexchange.com/questions/209832/debian-systemd-network-online-target-not-working
+Documentation=dhcpcd changed the way things worked. Above post no longer works. Changed to watch for a 
+Documentation=specific interface to update. And, added /etc/dhcpcd.enter-hook to provide an indication 
+Documentation=that we have an IPv4 address.
+
+DefaultDependencies=no
+After=local-fs.target
+After=network.target
+Before=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+TimeoutStartSec=2min
+ExecStart=/bin/sh -ec '\
+  while [ ! -f /var/run/dhcpcd/ipv4_interface/eth0 ]; do sleep 0.2; done'
+
+[Install]
+WantedBy=network-online.target
+
+```
+If you need to wait for a different interface like `wlan0`, change ...`/eth0` to ...`/wlan0`in the `ExecStart` expression.
+
+Then issue the following commands:
+```
+root@harp:/etc/systemd/system# systemctl daemon-reload
+root@harp:/etc/systemd/system# systemctl enable ifup-wait-dhcp.service
+root@harp:/etc/systemd/system# systemctl start ifup-wait-dhcp.service
+
+```
+Then create the `dhcpcd` hook file, as shown below.
+
+File, `/etc/dhcpcd.enter-hook`:
+```
+save_ip_address()
+{
+        local targetpath="ipv4_interface"
+        if [ -n "$state_dir" -a -n "$new_ip_address" -a -n "$interface" ]; then
+                targetpath="$state_dir/$targetpath"
+#               echo `date +"%b %d %T"` We got a hit $reason "$targetpath/$interface">>/tmp/itworks
+                if [ ! -d $targetpath ]; then
+                        mkdir "$targetpath"
+                fi
+                echo ipv4_address="$new_ip_address" >$targetpath/$interface
+        fi
+}
+save_ip_address
+
+```
+Repeat this work around is only for Raspbian. I have used it on Jessie and Stretch releases.
