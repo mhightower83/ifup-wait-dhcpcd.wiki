@@ -4,11 +4,11 @@ This is a work around, that I have been using, for a service that start at boot 
 I think this problem surfaced with the introduction of ```systemd``` in Raspbian. There are articles discussing how to work around this issue for debian, [here](https://www.freedesktop.org/wiki/Software/systemd/NetworkTarget/#cutthecraphowdoimakenetwork.targetworkforme) and [here](https://unix.stackexchange.com/questions/353179/why-isnt-my-systemd-service-waiting-for-the-network). However, I have not had any success in using them. From what I can remember reading a year ago, when Raspbian changed over to using `systemd`, it also changed the dhcp client over to use `dhcpcd`. My inference in what I read, lead me to believe: the Debian work around was not re-adapted to work with `dhcpcd` on Raspbian. So here is my alternative solution:
 
 This method attempts to force a delay on `network-online.target` being available, until we have an IP Address.
-For this we need to add two files, `ifup-wait-dhcp.service` and `dhcpcd.enter-hook`. 
+For this we need to add two files, `ifup-wait-dhcpcd.service` and `dhcpcd.enter-hook`. 
 
 As root, create the service file with the content indicated below.
 
-Service File, `/etc/systemd/system/ifup-wait-dhcp.service`:
+Service File, `/etc/systemd/system/ifup-wait-dhcpcd.service`:
 ```
 [Unit]
 Description=Wait for an IPv4 address from dhcpcd (to be posted for a specific interface) for network-online.target
