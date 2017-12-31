@@ -8,7 +8,7 @@ For this we need to add two files, `ifup-wait-dhcpcd.service` and `dhcpcd.enter-
 
 As root, create the service file with the content indicated below.
 
-Service File, `/etc/systemd/system/ifup-wait-dhcpcd.service`:
+Service File, [`/etc/systemd/system/ifup-wait-dhcpcd.service`](https://github.com/mhightower83/ifup-wait-dhcpcd/raw/master/ifup-wait-dhcpcd.service):
 ```
 [Unit]
 Description=Wait for an IPv4 address from dhcpcd (to be posted for a specific interface) for network-online.target
@@ -45,7 +45,7 @@ root@harp:/etc/systemd/system# systemctl start ifup-wait-dhcp.service
 ```
 Then create the `dhcpcd` hook file, as shown below.
 
-File, `/etc/dhcpcd.enter-hook`:
+File, [`/etc/dhcpcd.enter-hook`](https://github.com/mhightower83/ifup-wait-dhcpcd/raw/master/dhcpcd.enter-hook):
 ```
 save_ip_address()
 {
