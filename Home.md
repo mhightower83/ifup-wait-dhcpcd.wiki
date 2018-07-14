@@ -1,11 +1,11 @@
 ## Issue with Raspbian, IPv4 address availability to a service at boot time.
 
-The issue with Raspbian is that my Network service does not find a IPv4 address, when starting at boot time.
-This is a work around, that I have been using.
-I think this problem surfaced with the introduction of ```systemd``` in Raspbian. There are articles discussing how to work around this issue for debian, [here](https://www.freedesktop.org/wiki/Software/systemd/NetworkTarget/#cutthecraphowdoimakenetwork.targetworkforme) and [here](https://unix.stackexchange.com/questions/353179/why-isnt-my-systemd-service-waiting-for-the-network). However, I have not had any success in using them. From what I can remember reading a year ago, when Raspbian changed over to using `systemd`, it also changed the dhcp client over to use `dhcpcd`. From what I have read I am making an inference that: The Debian work around, was not re-adapted to work with `dhcpcd` on Raspbian. My inference could be wrong, but the proposed fixes, I have read, did not work for me. So here is my alternative solution:
+The issue with Raspbian is that my Network service does not find an IPv4 address when starting at boot time.
+This is a workaround, that I have been using.
+I think this problem surfaced with the introduction of ```systemd``` in Raspbian. There are articles discussing how to work around this issue for Debian, [here](https://www.freedesktop.org/wiki/Software/systemd/NetworkTarget/#cutthecraphowdoimakenetwork.targetworkforme) and [here](https://unix.stackexchange.com/questions/353179/why-isnt-my-systemd-service-waiting-for-the-network). However, I have not had any success in using them. From what I can remember reading a year ago when Raspbian changed over to using `systemd`, it also changed the DHCP client over to use `dhcpcd`. From what I have read I am making an inference that: The Debian workaround, was not re-adapted to work with `dhcpcd` on Raspbian. My inference could be wrong, but the proposed fixes, I have read, did not work for me. So here is my alternative solution:
 
 This method attempts to force a delay on `network-online.target` being available, until we have an IP Address.
-For this we need to add two files, `ifup-wait-dhcpcd.service` and `dhcpcd.enter-hook`. 
+For this, we need to add two files, `ifup-wait-dhcpcd.service` and `dhcpcd.enter-hook`. 
 
 As root, create the service file with the content indicated below.
 
@@ -63,4 +63,4 @@ save_ip_address()
 save_ip_address
 
 ```
-Repeat this work around is only for Raspbian. I have used it on Jessie and Stretch releases.
+Repeat this workaround is only for Raspbian. I have used it on Jessie and Stretch releases.
