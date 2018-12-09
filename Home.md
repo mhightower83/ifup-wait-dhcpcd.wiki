@@ -39,14 +39,17 @@ If you need to wait for a different interface like `wlan0`, change ...`/eth0` to
 
 Then issue the following commands:
 ```
-root@harp:/etc/systemd/system# systemctl daemon-reload
-root@harp:/etc/systemd/system# systemctl enable ifup-wait-dhcp.service
-root@harp:/etc/systemd/system# systemctl start ifup-wait-dhcp.service
+sudo systemctl daemon-reload
+sudo systemctl enable ifup-wait-dhcp.service
+sudo systemctl start ifup-wait-dhcp.service
 
 ```
 Then create the `dhcpcd` hook file, as shown below.
 
 File, [`/etc/dhcpcd.enter-hook`](https://github.com/mhightower83/ifup-wait-dhcpcd/raw/master/dhcpcd.enter-hook):
+
+[Edit] In later versions of Raspbian the directory `/etc/dhcpcd.enter-hook.d/` is used to store dhcp hook scripts. 
+For them save file, [`/etc/dhcpcd.enter-hook.d/dhcpcd.enter-hook`](https://github.com/mhightower83/ifup-wait-dhcpcd/raw/master/dhcpcd.enter-hook):
 ```
 save_ip_address()
 {
@@ -63,4 +66,6 @@ save_ip_address()
 save_ip_address
 
 ```
+[Edit] For recent versions of Raspbian you will need to run `sudo raspi-config nonint do_net_names 0` for predictable Network interface names.
+
 Repeat this workaround is only for Raspbian. I have used it on Jessie and Stretch releases.
