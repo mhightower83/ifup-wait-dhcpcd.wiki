@@ -47,9 +47,6 @@ sudo systemctl start ifup-wait-dhcp.service
 Then create the `dhcpcd` hook file, as shown below.
 
 File, [`/etc/dhcpcd.enter-hook`](https://github.com/mhightower83/ifup-wait-dhcpcd/raw/master/dhcpcd.enter-hook):
-
-[Edit] In later versions of Raspbian the directory `/etc/dhcpcd.enter-hook.d/` is used to store dhcp hook scripts. 
-For them save file, [`/etc/dhcpcd.enter-hook.d/dhcpcd.enter-hook`](https://github.com/mhightower83/ifup-wait-dhcpcd/raw/master/dhcpcd.enter-hook):
 ```
 save_ip_address()
 {
@@ -66,10 +63,4 @@ save_ip_address()
 save_ip_address
 
 ```
-[Edit] For predictable Network interface names with recent versions of Raspbian you will need to run:
-```
-sudo raspi-config nonint do_net_names 0
-
-```
-
 Repeat this workaround is only for Raspbian. I have used it on Jessie and Stretch releases.
