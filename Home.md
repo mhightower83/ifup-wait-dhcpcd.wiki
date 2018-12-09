@@ -66,6 +66,10 @@ save_ip_address()
 save_ip_address
 
 ```
-[Edit] For recent versions of Raspbian you will need to run `sudo raspi-config nonint do_net_names 0` for predictable Network interface names.
+[Edit] For predictable Network interface names with recent versions of Raspbian you will need to run:
+```
+sudo raspi-config nonint do_net_names 0
+
+```
 
 Repeat this workaround is only for Raspbian. I have used it on Jessie and Stretch releases.
