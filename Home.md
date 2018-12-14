@@ -46,8 +46,6 @@ Then issue the following commands:
 ```
 sudo systemctl daemon-reload
 sudo systemctl enable ifup-wait-dhcpcd.service
-sudo systemctl start ifup-wait-dhcpcd.service
-
 ```
 Then create the `dhcpcd` hook file, as shown below.
 
