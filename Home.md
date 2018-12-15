@@ -15,14 +15,8 @@ Service File, [`/etc/systemd/system/ifup-wait-dhcpcd.service`](https://github.co
 [Unit]
 Description=Waiting for eth0 or wlan0 to get an IPv4 address.
 Documentation=https://github.com/mhightower83/ifup-wait-dhcpcd/wiki
-# A good description of what is going can be found here:
-#   https://github.com/NixOS/nixpkgs/issues/5832#issuecomment-70471743
-#
-# Derived from post http://unix.stackexchange.com/questions/209832/debian-systemd-network-online-target-not-working
-# dhcpcd changed the way things worked. Above post no longer works. Changed to watch for a
-# specific interface to update. And, added /etc/dhcpcd.enter-hook to provide an indication
-# that we have an IPv4 address.
-# Updated after referencing https://raw.githubusercontent.com/NetworkManager/NetworkManager/master/data/NetworkManager-wait-online.service.in
+# Watch for a specific interface to update. 
+# Uses /etc/dhcpcd.enter-hook to provide that indication.
 
 DefaultDependencies=no
 Requires=network.target
