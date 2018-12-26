@@ -13,6 +13,7 @@ As root, create the service file with the content indicated below.
 Service File, [`/etc/systemd/system/ifup-wait-dhcpcd.service`](https://github.com/mhightower83/ifup-wait-dhcpcd/raw/master/ifup-wait-dhcpcd.service):
 ```
 [Unit]
+[Unit]
 Description=Waiting for eth0 or wlan0 to get an IPv4 address.
 Documentation=https://github.com/mhightower83/ifup-wait-dhcpcd/wiki
 # Watch for a specific interface to update. 
@@ -28,7 +29,9 @@ Type=oneshot
 RemainAfterExit=yes
 TimeoutStartSec=2min
 ExecStart=/bin/sh -ec '\
-  while [ ! -f /var/run/dhcpcd/ipv4_interface/eth0 ] && [ ! -f /var/run/dhcpcd/ipv4_interface/wlan0 ]; do sleep 0.2; done'
+  while [ ! -f /var/run/dhcpcd/ipv4_interface/eth0 ] && \
+        [ ! -f /var/run/dhcpcd/ipv4_interface/wlan0 ]; \
+    do sleep 0.2; done'
 
 [Install]
 WantedBy=network-online.target
@@ -40,6 +43,7 @@ Then issue the following commands:
 ```
 sudo systemctl daemon-reload
 sudo systemctl enable ifup-wait-dhcpcd.service
+
 ```
 Then create the `dhcpcd` hook file, as shown below.
 
