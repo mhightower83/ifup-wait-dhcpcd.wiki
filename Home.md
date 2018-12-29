@@ -13,7 +13,6 @@ As root, create the service file with the content indicated below.
 Service File, [`/etc/systemd/system/ifup-wait-dhcpcd.service`](https://github.com/mhightower83/ifup-wait-dhcpcd/raw/master/ifup-wait-dhcpcd.service):
 ```
 [Unit]
-[Unit]
 Description=Waiting for eth0 or wlan0 to get an IPv4 address.
 Documentation=https://github.com/mhightower83/ifup-wait-dhcpcd/wiki
 # Watch for a specific interface to update. 
