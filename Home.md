@@ -1,3 +1,10 @@
+# Hmm, something has changed:
+Something has changed since I originally had this problem.
+Using `waitip 4` in `/etc/dhcpcd.conf` appears to now work for what I need.
+If you are having problems with the Network not being up in time for services that require an interface with an ipv4 address, you should first try the above parameter.
+
+I'll leave this here for a historical reference. The `dhcpcd.entry-hook` is still useful, if you need to update some information with the current IPv4 address.
+
 ## Issue with Raspbian, IPv4 address availability to a service at boot time.
 
 The issue with Raspbian is that my Network service does not find an IPv4 address when starting at boot time.
