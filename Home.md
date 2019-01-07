@@ -5,8 +5,8 @@ This is a workaround, that I have been using.
 I think this problem surfaced with the introduction of `systemd` in Raspbian. There are articles discussing how to work around this issue for Debian, [here](https://www.freedesktop.org/wiki/Software/systemd/NetworkTarget/#cutthecraphowdoimakenetwork.targetworkforme) and [here](https://unix.stackexchange.com/questions/353179/why-isnt-my-systemd-service-waiting-for-the-network). However, I have not had any success in using them. From what I can remember reading a year ago when Raspbian changed over to using `systemd`, it also changed the DHCP client over to use `dhcpcd`. From what I have read I am making an inference that: The Debian workaround, was not re-adapted to work with `dhcpcd` on Raspbian. My inference could be wrong, but the proposed fixes, I have read, did not work for me. So here is my alternative solution:
 >Update: This [link](https://github.com/NixOS/nixpkgs/issues/5832#issuecomment-70471743) appears to have a good discussion on this topic. Also made some adjustments on ""After=, Before=, and Required=" after looking at [this](https://raw.githubusercontent.com/NetworkManager/NetworkManager/master/data/NetworkManager-wait-online.service.in).
 
-This method attempts to force a delay on `network-online.target` being available, until we have an IP Address.
-For this, we need to add two files, `ifup-wait-dhcpcd.service` and `dhcpcd.enter-hook`. 
+This method uses the `dhcpcd-run-hooks` feature of `dhcpcd`, see `man dhcpcd-run-hooks` for more information. We create a user-level entry-hook to monitor for the interface of interest (eth0 or wlan0) to get an IPv4 address.
+The wait service definition forces a delay on `network-online.target` becoming available, until our requirements are met or a timeout occurs. To do this, we need to add two files, `ifup-wait-dhcpcd.service` and `dhcpcd.enter-hook`. 
 
 As root, create the service file with the content indicated below.
 
@@ -26,7 +26,7 @@ Before=network-online.target
 [Service]
 Type=oneshot
 RemainAfterExit=yes
-TimeoutStartSec=2min
+TimeoutStartSec=30
 ExecStart=/bin/sh -ec '\
   while [ ! -f /var/run/dhcpcd/ipv4_interface/eth0 ] && \
         [ ! -f /var/run/dhcpcd/ipv4_interface/wlan0 ]; \
@@ -36,7 +36,7 @@ ExecStart=/bin/sh -ec '\
 WantedBy=network-online.target
 
 ```
-If you need a different interface monitored, update the ExecStart` expression as needed.
+If you need different interfaces monitored or fewer, update the `ExecStart=...` expression as needed. If you want a longer wait timeout, you can change `TimeoutStartSec=30`. For example: `TimeoutStartSec=2min`.
 
 Then issue the following commands:
 ```
